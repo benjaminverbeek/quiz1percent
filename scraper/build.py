@@ -31,6 +31,147 @@ UA = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 
+# Hand-curated overrides for questions where the source text fights every
+# heuristic we have. Keyed by canonical question id. Each entry is merged into
+# the canonicalized record (last). Add an entry only after confirming the
+# question is unplayable as parsed. See CLAUDE.md "Parser gotchas".
+#
+# Recurring failure mode for the entries below: comingsoon writes the answer
+# as a full prose sentence ("The hybrid instrument is part trombone and part
+# tambourine, so it's a 'Trombourine'"). parse_answer takes that sentence as
+# the answer segment, expand_accepted stores it verbatim, and the player has
+# to type the whole thing to score. The fix is either to register the real
+# MC options here (when the source <li> options weren't picked up) or to
+# replace the answer with the bare word/letter buried in the prose.
+_PLACEHOLDER_NOTE = "Options visible in image only — pick the lettered choice"
+
+MANUAL_OVERRIDES: dict[str, dict] = {
+    # Image shows 3 trays (A/B/C); source answer is "Answer B is the only tray..."
+    "us-s2-e13-80": {
+        "type": "mc",
+        "options": ["(A)", "(B)", "(C)"],
+        "correct_index": 1,
+        "accepted_answers": None,
+        "correct_text": "(B)",
+        "explanation": "Tray B is the only one with three different vegetables, milk, and no bread.",
+        "notes": _PLACEHOLDER_NOTE,
+    },
+    # Answer "N" is buried in the explanation, not the first sentence.
+    "us-s2-e9-25": {
+        "type": "text",
+        "options": None,
+        "correct_index": None,
+        "accepted_answers": ["n"],
+        "correct_text": "N",
+        "explanation": "The letters are currently P, R, N, D, S, L. In alphabetical order, the letters are D, L, N, P, R, S – so N is in the same position.",
+    },
+    # Free-text answer is the word COMB-OVER; source stores the explanation sentence.
+    "us-s2-e6-50": {
+        "type": "text",
+        "options": None,
+        "correct_index": None,
+        "accepted_answers": ["comb-over", "comb over", "combover"],
+        "correct_text": "COMB-OVER",
+        "explanation": "The word “COMB-OVER” is revealed when you move the combo over and interlock the teeth.",
+    },
+    # 3-option compass image, correct = B.
+    "uk-s4-e8-40": {
+        "type": "mc",
+        "options": ["(A)", "(B)", "(C)"],
+        "correct_index": 1,
+        "accepted_answers": None,
+        "correct_text": "(B)",
+        "explanation": "In B, when the N and the S come into the right positions, the E and the W are back to front and in the wrong positions.",
+        "notes": _PLACEHOLDER_NOTE,
+    },
+    # Real MC with text options; source <li>s weren't picked up by parse.py.
+    "us-s1-e1-50": {
+        "type": "mc",
+        "options": ["One with 5 petals", "One with 50 petals", "One with 555 petals"],
+        "correct_index": 1,
+        "accepted_answers": None,
+        "correct_text": "One with 50 petals",
+        "explanation": "“He loves me not” is said when plucking even-numbered petals, and the only even-numbered flower has 50 petals.",
+        "notes": "",
+    },
+    # Free-text numeric answer ($2,015) buried in the explanation.
+    "us-s2-e2-1": {
+        "type": "text",
+        "options": None,
+        "correct_index": None,
+        "accepted_answers": ["2015", "2,015", "$2015", "$2,015"],
+        "correct_text": "$2,015",
+        "explanation": "Jerry takes the first digit of the year and doubles it to get the first number. Then he adds the remaining numbers together to get the rest of the price. Doubling the 1 in 1951 gets you 2, and 9 + 5 + 1 = 15, for a total of $2,015.",
+    },
+    # Real MC with text options.
+    "us-s2-e4-50": {
+        "type": "mc",
+        "options": [
+            "Senior ticket purchased June 29",
+            "General Admission ticket purchased June 28",
+            "VIP ticket purchased June 27",
+            "Meet and Greet ticket purchased June 25",
+        ],
+        "correct_index": 0,
+        "accepted_answers": None,
+        "correct_text": "Senior ticket purchased June 29",
+        "explanation": "The Senior ticket, even without the discount, is the cheapest, at $115. General Admission with no discount would be $125, VIP with discount is $175, and a Meet and Greet ticket with discount is $250.",
+        "notes": "",
+    },
+    "us-s2-e6-90": {
+        "type": "mc",
+        "options": ["Saxaccordion", "Flutanjo", "Trombourine"],
+        "correct_index": 2,
+        "accepted_answers": None,
+        "correct_text": "Trombourine",
+        "explanation": "The hybrid instrument is part trombone and part tambourine, so it’s a “Trombourine”.",
+        "notes": "",
+    },
+    "us-s2-e6-80": {
+        "type": "mc",
+        "options": ["Jane", "Billy", "Frank"],
+        "correct_index": 1,
+        "accepted_answers": None,
+        "correct_text": "Billy",
+        "explanation": "The only person whose smile would make that shape of bite is Billy, since he’s missing his two front teeth.",
+        "notes": "",
+    },
+    # Image has 2 lettered pairs (A, B); answer = the second pair.
+    "us-s2-e6-70": {
+        "type": "mc",
+        "options": ["(A)", "(B)"],
+        "correct_index": 1,
+        "accepted_answers": None,
+        "correct_text": "(B)",
+        "explanation": "Only the second pair has the character with the triangle chest piece.",
+        "notes": _PLACEHOLDER_NOTE,
+    },
+    # Image has 3 invitations (A, B, C); answer = Taylor and Morgan = C.
+    "us-s2-e6-40": {
+        "type": "mc",
+        "options": ["(A)", "(B)", "(C)"],
+        "correct_index": 2,
+        "accepted_answers": None,
+        "correct_text": "(C)",
+        "explanation": "Taylor and Morgan’s wedding date is February 30th, and no one will be able to make it on that date since it doesn’t exist.",
+        "notes": _PLACEHOLDER_NOTE,
+    },
+    # Free-text; answer is two letters (R and I).
+    "us-s2-e9-80": {
+        "type": "text",
+        "options": None,
+        "correct_index": None,
+        "accepted_answers": ["r and i", "i and r", "r, i", "i, r", "ri", "ir"],
+        "correct_text": "R and I",
+        "explanation": "The only two letters that make a word are R and I, making the pendant read “100% THAT RICH”.",
+    },
+    # Source recap omitted the question stem entirely; restore it.
+    "uk-s4-e13-1": {
+        "question_text": "What new word links the capitalised words below?\n\nMy SON TED ate raw FOOD and got SICK, then went to BED with me by his SIDE.",
+    },
+}
+
+
 NUMBER_WORDS = {
     "0": ["zero"], "1": ["one"], "2": ["two"], "3": ["three"], "4": ["four"],
     "5": ["five"], "6": ["six"], "7": ["seven"], "8": ["eight"], "9": ["nine"],
@@ -101,6 +242,13 @@ def parse_answer(answer_raw: str) -> tuple[str, str]:
 _LETTER_PREFIX_RE = re.compile(r"^\(?([A-E])[\)\.\]:]\s*(.+)$", re.I)
 # Bare-letter answer ("A", "A.", "(B)") with nothing meaningful after.
 _BARE_LETTER_RE = re.compile(r"^\(?([A-E])[\)\.\]:]?\.?\s*$", re.I)
+# "Answer B is the only tray..." / "Answer B: explanation" — source prose
+# where the letter is followed by an "is"/"was" verb or a colon/equals. Used
+# only as a last-resort fallback after the other letter extractors fail.
+# The trailing verb/punctuation guard keeps us from false-positive matching
+# prose like "Answer A is wrong because B is right" — the first sentence
+# would still resolve to A, so anything looser than this is unsafe.
+_ANSWER_PROSE_RE = re.compile(r"^Answer\s+([A-E])\b(?:\s+(?:is|was)\b|\s*[:=])", re.I)
 _INLINE_OPTS_RE = re.compile(r"\(?([A-E])[\)\.\]]\s+([^()]+?)(?=\s*\(?[A-E][\)\.\]]\s|$)")
 
 
@@ -119,12 +267,15 @@ def parse_inline_options(text: str) -> list[str] | None:
 
 
 def extract_correct_letter(answer_seg: str) -> str | None:
-    """Return 'A'-'E' if the answer is a labelled letter ('(A)', 'A) X', 'A.', 'B: Red', 'A')."""
+    """Return 'A'-'E' if the answer is a labelled letter ('(A)', 'A) X', 'A.', 'B: Red', 'A', 'Answer B ...')."""
     s = answer_seg.strip()
     m = _BARE_LETTER_RE.match(s)
     if m:
         return m.group(1).upper()
     m = _LETTER_PREFIX_RE.match(s)
+    if m:
+        return m.group(1).upper()
+    m = _ANSWER_PROSE_RE.match(s)
     if m:
         return m.group(1).upper()
     return None
@@ -141,7 +292,8 @@ def expand_accepted(answer_segment: str) -> list[str]:
     """Generate a list of acceptable user answers (case-insensitive matching).
 
     Strips leading articles, strips trailing punctuation, adds number-word and
-    letter-sequence variants.
+    letter-sequence variants, and accepts the bare number from "<n> <unit>"
+    answers ("60 days" → also accept "60", "sixty", "sixty days").
     """
     base = answer_segment.strip().rstrip(".!?,;: ")
     answers = {base}
@@ -158,6 +310,27 @@ def expand_accepted(answer_segment: str) -> list[str]:
             if base.strip().lower() == w:
                 answers.add(num)
                 break
+    # "<integer> <unit>" answers — also accept the bare integer and the
+    # number-word form. So "60 days" → "60", "sixty", "sixty days".
+    # Only the integer-first form is handled: a word-first branch would
+    # over-match band/title answers like "One Direction" or "Four Seasons"
+    # and let users score by typing "1" or "4". The unit must be lowercase
+    # (no re.I) so Title Case proper nouns like "10 Downing Street" do not
+    # match — bare "10" is wrong when the street name is part of the answer.
+    # The unit character class includes both straight and smart apostrophes
+    # so "10 o'clock" works.
+    m = re.fullmatch(r"\s*(\d{1,3}(?:,\d{3})*|\d+)\s+([a-z][a-z'’ ]*)", base)
+    if m:
+        num_raw, unit = m.group(1), m.group(2).strip()
+        unit_no_quotes = re.sub(r"['’]", "", unit)
+        num_plain = num_raw.replace(",", "")
+        answers.add(num_raw)
+        answers.add(num_plain)
+        for word in NUMBER_WORDS.get(num_plain, []):
+            answers.add(word)
+            answers.add(f"{word} {unit}")
+            if unit_no_quotes != unit:
+                answers.add(f"{word} {unit_no_quotes}")
     # Strip quotes/apostrophes
     answers.add(re.sub(r"['’\"“”]", "", base))
     # Letter-sequence answers ("C, A, D, B") — also accept concatenated form.
@@ -299,7 +472,45 @@ def canonicalize(raw: dict) -> dict | None:
     if not record["correct_text"]:
         return None
 
+    override = MANUAL_OVERRIDES.get(record["id"])
+    if override:
+        record.update(override)
+        _validate_canonical(record)
+
     return record
+
+
+def _validate_canonical(record: dict) -> None:
+    """Raise if a canonical record violates the type/answer invariants.
+
+    Cheap defense for MANUAL_OVERRIDES: an override that flips ``type`` but
+    forgets to null out the opposite type's fields would silently produce a
+    hybrid record that smoke.js does not catch.
+    """
+    rid = record["id"]
+    rtype = record.get("type")
+    if rtype == "mc":
+        opts = record.get("options")
+        idx = record.get("correct_index")
+        if not opts or idx is None:
+            raise ValueError(f"{rid}: mc record missing options/correct_index")
+        if not (0 <= idx < len(opts)):
+            raise ValueError(f"{rid}: correct_index {idx} out of range for {len(opts)} options")
+        if record.get("accepted_answers") is not None:
+            raise ValueError(f"{rid}: mc record must have accepted_answers=None")
+        if opts[idx] != record.get("correct_text"):
+            raise ValueError(
+                f"{rid}: correct_text {record.get('correct_text')!r} != options[{idx}] {opts[idx]!r}"
+            )
+    elif rtype == "text":
+        if not record.get("accepted_answers"):
+            raise ValueError(f"{rid}: text record missing accepted_answers")
+        if record.get("options") is not None or record.get("correct_index") is not None:
+            raise ValueError(f"{rid}: text record must have options=None and correct_index=None")
+    else:
+        raise ValueError(f"{rid}: invalid type {rtype!r}")
+    if not record.get("correct_text"):
+        raise ValueError(f"{rid}: empty correct_text")
 
 
 def download_image(url: str, out_path: Path, session: requests.Session) -> tuple[bool, str]:
@@ -377,6 +588,17 @@ def main():
         else:
             canonical.append(c)
     print(f"canonicalized: {len(canonical)} (dropped {len(canon_drops)})")
+
+    # Fail loud if any MANUAL_OVERRIDES key never matched a canonicalized id
+    # (typo, rename, or a question that was dropped earlier in canonicalize()
+    # — without this check the override is silently ignored).
+    applied = {r["id"] for r in canonical}
+    missing = sorted(set(MANUAL_OVERRIDES) - applied)
+    if missing:
+        raise SystemExit(
+            f"MANUAL_OVERRIDES has {len(missing)} ids that did not match any "
+            f"canonicalized record: {missing}"
+        )
 
     # Dedupe across editions
     kept, dups = dedupe(canonical)
