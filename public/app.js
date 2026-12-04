@@ -5,7 +5,7 @@
 (() => {
   const TIERS = [90, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 1];
   const QUESTION_COUNT = 15;
-  const TIMER_SECONDS = 30;
+  const TIMER_SECONDS = 40;
   const STORAGE_KEY = 'one-percent-club:v1';
 
   /** @type {{questions: any[], settings: any, stats: any}} */
